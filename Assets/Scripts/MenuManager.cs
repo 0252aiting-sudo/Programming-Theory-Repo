@@ -7,6 +7,9 @@ using UnityEditor;
 
 public class MenuManager : MonoBehaviour
 {
+    [SerializeField] private GameObject rulesPanel;
+    [SerializeField] private GameObject howToPlayButton;
+
     public void StartGame()
     {
         SceneManager.LoadScene("GameScene");
@@ -19,5 +22,17 @@ public class MenuManager : MonoBehaviour
 #else
         Application.Quit();
 #endif
+    }
+
+    public void ShowRules()
+    {
+        howToPlayButton.SetActive(false);
+        rulesPanel.SetActive(true);
+    }
+
+    public void HideRules()
+    {
+        rulesPanel.SetActive(false);
+        howToPlayButton.SetActive(true);
     }
 }
