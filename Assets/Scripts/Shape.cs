@@ -3,7 +3,34 @@ using UnityEngine;
 // ABSTRACTION
 public abstract class Shape : MonoBehaviour
 {
+    [SerializeField] private GameManager gameManager;
+
     public abstract string GetShapeName();
 
     public abstract int GetPoints();
+
+    private void OnMouseDown()
+    {
+        Debug.Log("Shape Clicked: " + GetShapeName());
+
+        if (gameManager == null)
+        {
+            Debug.LogError("GameManager is not assigned to " + gameObject.name);
+            return;
+        }
+
+        gameManager.CheckShape(this);
+    }
+
+    public void MoveToRandomPosition()
+    {
+        float randomX = Random.Range(-4f, 4f);
+        float randomZ = Random.Range(-4f, 4f);
+
+        transform.position = new Vector3(
+            randomX,
+            transform.position.y,
+            randomZ
+        );
+    }
 }
