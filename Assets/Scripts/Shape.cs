@@ -22,10 +22,10 @@ public abstract class Shape : MonoBehaviour
         gameManager.CheckShape(this);
     }
 
-    public void MoveToRandomPosition()
+    public void MoveToRandomPosition(float mapRange)
     {
-        float randomX = Random.Range(-4f, 4f);
-        float randomZ = Random.Range(-4f, 4f);
+        float randomX = Random.Range(-mapRange, mapRange);
+        float randomZ = Random.Range(-mapRange, mapRange);
 
         transform.position = new Vector3(
             randomX,

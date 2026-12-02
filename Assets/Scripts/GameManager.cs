@@ -27,6 +27,13 @@ public class GameManager : MonoBehaviour
     private int m_Score = 0;
     private string m_TargetShape;
 
+    private bool cylinderUnlocked = false;
+
+    private bool quadUnlocked = false;
+
+    private float mapRange = 4f;
+    private float lastMapUpgradeTime = 120f;
+
     public int Score
     {
         get { return m_Score; }
@@ -36,7 +43,10 @@ public class GameManager : MonoBehaviour
     {
         gameOverPanel.SetActive(false);
 
-        shapes = FindObjectsByType<Shape>(FindObjectsSortMode.None);
+        shapes = FindObjectsByType<Shape>(
+            FindObjectsInactive.Include,
+            FindObjectsSortMode.None
+        );
 
         UpdateLives();
         UpdateScore();
@@ -51,12 +61,52 @@ public class GameManager : MonoBehaviour
         }
 
         elapsedGameTime += Time.deltaTime;
-        moveTimer += Time.deltaTime;
 
-        float moveInterval = Mathf.Max(
-            1f,
-            3f - (elapsedGameTime / 15f)
-        );
+        float moveInterval = Mathf.Max(1f, 3f - (elapsedGameTime / 15f));
+
+        if (elapsedGameTime >= 30f && !cylinderUnlocked)
+        {
+            foreach (Shape shape in shapes)
+            {
+                if (shape.GetShapeName() == "Cylinder")
+                {
+                    shape.gameObject.SetActive(true);
+                    cylinderUnlocked = true;
+
+                    messageText.text = "New Shape Unlocked: Cylinder!";
+                    ChooseTarget();
+                    break;
+                }
+            }
+        }
+
+        // Unlock Quad after 60 seconds
+        if (elapsedGameTime >= 60f && !quadUnlocked)
+        {
+            foreach (Shape shape in shapes)
+            {
+                if (shape.GetShapeName() == "Quad")
+                {
+                    shape.gameObject.SetActive(true);
+                    quadUnlocked = true;
+
+                    messageText.text = "New Shape Unlocked: Quad!";
+                    ChooseTarget();
+                    break;
+                }
+            }
+        }
+
+        // Expand map every 30 seconds after 120 seconds
+        if (elapsedGameTime >= lastMapUpgradeTime)
+        {
+            mapRange += 2f;
+            lastMapUpgradeTime += 30f;
+
+            messageText.text = "Map Expanded! Difficulty Increased!";
+        }
+
+        moveTimer += Time.deltaTime;
 
         if (moveInterval > 2f)
         {
@@ -66,9 +116,13 @@ public class GameManager : MonoBehaviour
         {
             speedText.text = "Speed: Medium";
         }
-        else
+        else if (moveInterval > 0.5f)
         {
             speedText.text = "Speed: Fast";
+        }
+        else
+        {
+            speedText.text = "Speed: Extreme!";
         }
 
         if (moveTimer >= moveInterval)
@@ -77,12 +131,14 @@ public class GameManager : MonoBehaviour
 
             foreach (Shape shape in shapes)
             {
-                shape.MoveToRandomPosition();
+                if (shape.gameObject.activeInHierarchy)
+                {
+                    shape.MoveToRandomPosition(mapRange);
+                }
             }
         }
 
         timeRemaining -= Time.deltaTime;
-
         timerText.text = "Time: " + Mathf.Ceil(timeRemaining);
 
         if (timeRemaining <= 0)
@@ -173,9 +229,21 @@ public class GameManager : MonoBehaviour
 
     private void ChooseTarget()
     {
-        string[] shapes = { "Cube", "Sphere", "Capsule" };
-
-        m_TargetShape = shapes[Random.Range(0, shapes.Length)];
+        if (quadUnlocked)
+        {
+            string[] availableShapes = { "Cube", "Sphere", "Capsule", "Cylinder", "Quad" };
+            m_TargetShape = availableShapes[Random.Range(0, availableShapes.Length)];
+        }
+        else if (cylinderUnlocked)
+        {
+            string[] availableShapes = { "Cube", "Sphere", "Capsule", "Cylinder" };
+            m_TargetShape = availableShapes[Random.Range(0, availableShapes.Length)];
+        }
+        else
+        {
+            string[] availableShapes = { "Cube", "Sphere", "Capsule" };
+            m_TargetShape = availableShapes[Random.Range(0, availableShapes.Length)];
+        }
 
         targetText.text = "Target: " + m_TargetShape;
     }
